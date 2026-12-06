@@ -1,0 +1,10 @@
+incidence_adj_l2,incidence_lap_l2,n,note,primal_adj_l2,primal_lap_l2,sat_status,signed_sv_l2,solver_decides,tw_a,unsat_status
+0.0,0.0,6,,0.0,0.0,SAT,1.2071970277264725,True,3,UNSAT
+0.0,0.0,9,,0.0,0.0,SAT,0.8545249056002762,True,3,UNSAT
+0.0,0.0,12,,0.0,0.0,SAT,0.6751682868600746,True,3,UNSAT
+0.0,0.0,15,,0.0,0.0,SAT,0.6085157782830583,True,3,UNSAT
+0.0,0.0,18,,0.0,0.0,SAT,0.5008697224085938,True,3,UNSAT
+0.0,0.0,24,,0.0,0.0,SAT,0.4000478974278383,True,3,UNSAT
+,,8,unmatched random pair for contrast,5.59016521836808,,SAT,,,,UNSAT
+,,12,unmatched random pair for contrast,7.924415726997602,,SAT,,,,UNSAT
+,,16,unmatched random pair for contrast,10.237497084342042,,SAT,,,,UNSAT

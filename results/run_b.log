@@ -1,0 +1,2 @@
+[16:52:28] E06 transforms: 301 rows; monotone checks: {'shift': True, 'scale_pos': True, 'strict_monotone': True, 'scale_neg_reverses': True, 'nonlinear_preserves_argmin': True}
+[16:52:28] E06 done in 0.7s

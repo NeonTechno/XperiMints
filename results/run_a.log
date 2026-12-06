@@ -1,0 +1,10 @@
+[15:45:29] E01 ground truth: 118 instances
+[15:45:29] E01 done in 2494.7s
+[15:45:30] E02 spectra: 56 rows
+[15:45:30] E02 done in 1.6s
+[15:45:31] E03 gauge pairs: 9 rows
+[15:45:31] E03 done in 0.7s
+[15:45:31] E04 landscape: 30 rows
+[15:45:31] E04 done in 0.3s
+[15:45:47] E05 optimizers: 60 rows
+[15:45:47] E05 done in 16.1s
