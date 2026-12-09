@@ -40,18 +40,22 @@ def IsReduction {A B : Type} (PA : A → Prop) (PB : B → Prop) (f : A → B) :
   ∀ a, PA a ↔ PB (f a)
 
 /-- `f : A → B` is computable in deterministic polynomial time relative to the
-abstract cost model `costA` and size `sizeA`.  The bound `c * (size a + 1) ^ k`
-absorbs additive constants; any polynomial bound can be written in this form. -/
+abstract computation-cost model `costF` (which assigns a step count to every
+proposed computation of a function `A → B`) and size `sizeA`.  The bound
+`c * (size a + 1) ^ k` absorbs additive constants; any polynomial bound can be
+written in this form. -/
 structure PolyTimeComputable {A B : Type} (sizeA : A → ℕ) (sizeB : B → ℕ)
-    (costA : (A → B) → A → ℕ) (f : A → B) : Prop where
-  poly : ∃ k c : ℕ, ∀ a, costA f a ≤ c * (sizeA a + 1) ^ k
+    (costF : (A → B) → A → ℕ) (f : A → B) : Prop where
+  poly : ∃ k c : ℕ, ∀ a, costF f a ≤ c * (sizeA a + 1) ^ k
 
 /-- The problem `P` is decidable by a deterministic polynomial-time algorithm
-relative to the abstract cost model. -/
-structure InP (A : Type) (size : A → ℕ) (cost : (A → Bool) → A → ℕ) (P : A → Prop) : Prop where
-  decider : A → Bool
-  decided : ∀ a, decider a = true ↔ P a
-  poly : ∃ k c : ℕ, ∀ a, cost decider a ≤ c * (size a + 1) ^ k
+relative to the abstract decider-cost model `cost` and size `size`.  Stated as
+an existential so that it is a genuine `Prop` (Lean forbids data fields in
+`Prop`-structures) while remaining a bundle of exactly the same three pieces of
+data. -/
+def InP (A : Type) (size : A → ℕ) (cost : (A → Bool) → A → ℕ) (P : A → Prop) : Prop :=
+  ∃ decider : A → Bool, (∀ a, decider a = true ↔ P a) ∧
+    ∃ k c : ℕ, ∀ a, cost decider a ≤ c * (size a + 1) ^ k
 
 /-- Abstract placeholder for "the problem is in NP".  Deliberately opaque: it is
 used only through the explicit Cook–Levin hypothesis below, never unfolded.
@@ -62,11 +66,8 @@ class InNP (A : Type) (size : A → ℕ) (cost : (A → Bool) → A → ℕ) (P 
 /-! ## Elementary arithmetic helpers -/
 
 private theorem nat_pow_le_pow_right {a m n : ℕ} (ha : 1 ≤ a) (h : m ≤ n) :
-    a ^ m ≤ a ^ n := by
-  rcases Nat.lt_or_ge m n with hlt | hge
-  · exact le_of_lt (Nat.pow_lt_pow_right (by omega) hlt)
-  · have heq : m = n := le_antisymm h hge
-    rw [heq]
+    a ^ m ≤ a ^ n :=
+  pow_le_pow_right' ha h
 
 /-! ## Closure of P under polynomial many-one reductions -/
 
@@ -76,11 +77,12 @@ bound and the explicit composition cost hypothesis — and `PB ∈ P`, then
 theorem InP.of_reduction {A B : Type} {sizeA : A → ℕ} {sizeB : B → ℕ}
     {costA : (A → Bool) → A → ℕ} {costB : (B → Bool) → B → ℕ}
     {PA : A → Prop} {PB : B → Prop} {f : A → B}
+    {costF : (A → B) → A → ℕ}
     (hred : IsReduction PA PB f)
-    (hf : PolyTimeComputable sizeA sizeB costA f)
+    (hf : PolyTimeComputable sizeA sizeB costF f)
     (hsize : ∃ j d : ℕ, ∀ a, sizeB (f a) + 1 ≤ d * (sizeA a + 1) ^ j)
     (hcomp : ∀ (d : B → Bool) (a : A),
-      costA (fun x => d (f x)) a ≤ costA f a + costB d (f a))
+      costA (fun x => d (f x)) a ≤ costF f a + costB d (f a))
     (hPB : InP B sizeB costB PB) :
     InP A sizeA costA PA := by
   obtain ⟨d, hd1, hd2⟩ := hPB
@@ -91,30 +93,33 @@ theorem InP.of_reduction {A B : Type} {sizeA : A → ℕ} {sizeB : B → ℕ}
   · intro a
     constructor
     · intro h
-      exact (hred a).mp (hd1 (f a) h)
+      exact (hred a).mpr ((hd1 (f a)).mp h)
     · intro h
-      exact hd1 (f a) ((hred a).mpr h)
+      exact (hd1 (f a)).mpr ((hred a).mp h)
   · refine ⟨max (j * k1) k0, c0 + c1 * dj ^ k1, fun a => ?_⟩
-    have h1 : costA (fun x => d (f x)) a ≤ costA f a + costB d (f a) := hcomp d a
-    have h2 : costA f a ≤ c0 * (sizeA a + 1) ^ k0 := hc0 a
+    have h1 : costA (fun x => d (f x)) a ≤ costF f a + costB d (f a) := hcomp d a
+    have h2 : costF f a ≤ c0 * (sizeA a + 1) ^ k0 := hc0 a
     have h3 : costB d (f a) ≤ c1 * (sizeB (f a) + 1) ^ k1 := hc1 (f a)
     have hX1 : 1 ≤ sizeA a + 1 := Nat.succ_le_succ (Nat.zero_le _)
     have h4 : (sizeB (f a) + 1) ^ k1 ≤ dj ^ k1 * (sizeA a + 1) ^ (j * k1) := by
       calc (sizeB (f a) + 1) ^ k1
           ≤ (dj * (sizeA a + 1) ^ j) ^ k1 := Nat.pow_le_pow_left (hsj a) k1
-        _ = dj ^ k1 * (sizeA a + 1) ^ (j * k1) := by rw [Nat.pow_mul, ← pow_mul]
+        _ = dj ^ k1 * (sizeA a + 1) ^ (j * k1) := by rw [mul_pow, ← pow_mul]
     have h5 : (sizeA a + 1) ^ k0 ≤ (sizeA a + 1) ^ (max (j * k1) k0) :=
       nat_pow_le_pow_right hX1 (Nat.le_max_right _ _)
     have h6 : (sizeA a + 1) ^ (j * k1) ≤ (sizeA a + 1) ^ (max (j * k1) k0) :=
       nat_pow_le_pow_right hX1 (Nat.le_max_left _ _)
     calc costA (fun x => d (f x)) a
-        ≤ costA f a + costB d (f a) := h1
+        ≤ costF f a + costB d (f a) := h1
       _ ≤ c0 * (sizeA a + 1) ^ k0 + c1 * (sizeB (f a) + 1) ^ k1 := add_le_add h2 h3
       _ ≤ c0 * (sizeA a + 1) ^ (max (j * k1) k0)
             + c1 * (dj ^ k1 * (sizeA a + 1) ^ (j * k1)) := by
           exact add_le_add (mul_le_mul_left' h5 c0) (mul_le_mul_left' h4 c1)
-      _ ≤ (c0 + c1 * dj ^ k1) * (sizeA a + 1) ^ (max (j * k1) k0) :=
-          le_of_eq (by ring)
+      _ ≤ (c0 + c1 * dj ^ k1) * (sizeA a + 1) ^ (max (j * k1) k0) := by
+          have e1 : c1 * (dj ^ k1 * (sizeA a + 1) ^ (j * k1))
+              = c1 * dj ^ k1 * (sizeA a + 1) ^ (j * k1) := by ring
+          rw [e1, add_mul]
+          exact add_le_add (le_refl _) (mul_le_mul_left' h6 (c1 * dj ^ k1))
 
 /-! ## The conditional P vs NP theorem -/
 
@@ -138,15 +143,15 @@ theorem np_subset_P_of_3SAT_in_P
     (h3sat : InP T sizeT costT SAT)
     (h_cook_levin : ∀ (A : Type) (sizeA : A → ℕ) (costA : (A → Bool) → A → ℕ)
         (PA : A → Prop), InNP A sizeA costA PA →
-        ∃ f : A → T, IsReduction PA SAT f ∧
-          PolyTimeComputable sizeA sizeT costA f ∧
+        ∃ (f : A → T) (costF : (A → T) → A → ℕ), IsReduction PA SAT f ∧
+          PolyTimeComputable sizeA sizeT costF f ∧
           (∃ j d : ℕ, ∀ a, sizeT (f a) + 1 ≤ d * (sizeA a + 1) ^ j) ∧
           (∀ (d : T → Bool) (a : A),
-            costA (fun x => d (f x)) a ≤ costA f a + costT d (f a))) :
+            costA (fun x => d (f x)) a ≤ costF f a + costT d (f a))) :
     ∀ (A : Type) (sizeA : A → ℕ) (costA : (A → Bool) → A → ℕ) (PA : A → Prop),
       InNP A sizeA costA PA → InP A sizeA costA PA := by
   intro A sizeA costA PA hNP
-  obtain ⟨f, hred, hf, hsize, hcomp⟩ := h_cook_levin A sizeA costA PA hNP
+  obtain ⟨f, costF, hred, hf, hsize, hcomp⟩ := h_cook_levin A sizeA costA PA hNP
   exact InP.of_reduction hred hf hsize hcomp h3sat
 
 /-! ## The open problem, stated -/

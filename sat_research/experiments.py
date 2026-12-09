@@ -395,12 +395,200 @@ def exp_e13_figures():
     log("E13 figures written")
 
 
+# ------------------------------------------------- E14: alternative logical laws
+def exp_e14_alt_laws():
+    from .alt_laws import evaluate_environment as ev_env
+    from . import quantum as Q
+    rows = []
+    for fam in ["random", "planted", "low_treewidth", "equiv_chain", "equiv_chain_unsat",
+                "xor_chain", "pigeonhole"]:
+        for n in ([6, 8] if QUICK else [6, 8, 10, 12]):
+            for seed in SEEDS[:2]:
+                inst = solve(FAMILIES[fam](n, seed))
+                for env in ("boolean", "kleene3", "lukasiewicz", "probabilistic",
+                            "reversible"):
+                    row = to_row(ev_env(inst, env)) | {"seed": seed}
+                    rows.append(row)
+    unitarity = Q.mixer_unitarity_check()
+    for r in unitarity:
+        rows.append(r | {"family": "verification", "status": "check",
+                         "environment": "mixer_unitarity", "name": "U_B(beta)"})
+    write_csv("e14_alt_laws.csv", rows)
+    log(f"E14 alt laws: {len(rows)} rows; unitarity all passed = "
+        f"{all(r['passed'] for r in unitarity)}")
+
+
+# ------------------------------------------------ E15: embeddings and invariants
+def exp_e15_embeddings():
+    from .embeddings import (sat_region_stats, lp_relaxation_demo, isometry_check,
+                             gradient_flow_navigation, invariant_separability_study,
+                             sublevel_betti0)
+    rows = []
+    for fam in ["random", "planted", "low_treewidth", "regular", "equiv_chain",
+                "equiv_chain_unsat", "xor_chain", "pigeonhole"]:
+        for n in ([6, 8] if QUICK else [6, 8, 10, 12]):
+            for seed in SEEDS[:2]:
+                inst = solve(FAMILIES[fam](n, seed))
+                if inst.n > 16:  # xor_chain doubles n; 2^n enumeration below caps out
+                    continue
+                st = sat_region_stats(inst)
+                lp = lp_relaxation_demo(inst)
+                iso = isometry_check(inst, embed_dim=min(2 * inst.n, 16), seed=seed)
+                nav = gradient_flow_navigation(inst, starts=8, steps=60, seed=seed)
+                b0 = sublevel_betti0(inst, threshold=2)
+                rows.append({
+                    "family": fam, "n": inst.n, "m": len(inst.clauses),
+                    "status": inst.status, "seed": seed,
+                    "n_sat": st.n_sat if st else None,
+                    "sat_fraction": st.fraction if st else None,
+                    "n_components": st.n_components if st else None,
+                    "boundary_edges": st.boundary_edges if st else None,
+                    "lp_trivially_feasible": lp["lp_trivially_feasible"],
+                    "isometry_error": iso["isometry_error"],
+                    "nav_successes": nav["successes"],
+                    "nav_best_rounded_energy": nav["best_rounded_energy"],
+                    "betti0_sublevel2": b0,
+                })
+    train, test = [], []
+    for seed in SEEDS[:2]:
+        for n in [8, 10]:
+            for ratio in [3.0, 3.5, 4.0, 4.3, 4.6, 5.0]:
+                train.append(solve(phase_transition(n, ratio, seed)))
+    for seed in [101, 103, 107]:
+        for n in [10, 12]:
+            for ratio in [3.0, 3.5, 4.0, 4.3, 4.6, 5.0]:
+                test.append(solve(phase_transition(n, ratio, seed)))
+    for fam in ["equiv_chain_unsat", "pigeonhole", "xor_chain"]:
+        for n in [8, 10]:
+            test.append(solve(FAMILIES[fam](n, 11)))
+    study = invariant_separability_study(train, test)
+    rows.append({"family": "separability_study", "n": None, "m": None, "status": None,
+                 "seed": None, "n_sat": None, "sat_fraction": None, "n_components": None,
+                 "boundary_edges": None, "lp_trivially_feasible": None,
+                 "isometry_error": None, "nav_successes": None,
+                 "nav_best_rounded_energy": None, "betti0_sublevel2": None,
+                 **study})
+    write_csv("e15_embeddings.csv", rows)
+    log(f"E15 embeddings: {len(rows)} rows; invariant classifier heldout accuracy = "
+        f"{study['heldout_accuracy']:.3f}")
+
+
+# ------------------------------------------- E16: cross-environmental pipeline
+EXP_E16_ENVS = ["B_boolean", "Q_qubo_gadget", "I_ising_cubic", "A_analog_gradient_flow",
+                "G_grover", "QAOA_p1_standard_mixer", "CW_quantum_walk",
+                "CV_bosonic_bound", "F_lukasiewicz_fuzzy", "K_kleene3"]
+
+
+def exp_e16_pipeline():
+    from .pipeline import run_pipeline
+    rows = []
+    skipped = []
+    for fam in ["random", "planted", "low_treewidth", "equiv_chain", "equiv_chain_unsat",
+                "xor_chain", "pigeonhole"]:
+        for n in [6, 7, 8]:
+            for seed in SEEDS[:2]:
+                inst = solve(FAMILIES[fam](n, seed))
+                if inst.n > 24:
+                    skipped.append(f"{fam}/n={n} (effective vars={inst.n})")
+                    continue
+                for row in run_pipeline(inst, seed=seed, sa_steps=800):
+                    rows.append(row)
+    write_csv("e16_pipeline.csv", rows)
+    if skipped:
+        log(f"E16 skipped instances beyond the 2^n enumeration cap (n<=24): "
+            + "; ".join(skipped))
+    wins = {}
+    for r in rows:
+        k = r["environment"]
+        a, b = wins.get(k, (0, 0))
+        wins[k] = (a + int(r["decoded_verified"] == 1), b + 1)
+    log(f"E16 pipeline: {len(rows)} rows; verified-rate by environment: "
+        + ", ".join(f"{k}={v[0]}/{v[1]}" for k, v in sorted(wins.items())))
+
+
+# --------------------------------------- E17: phase transitions under perturbation
+def exp_e17_phases():
+    from .phases import loopy_bp, bp_decimation, walksat, mixed_environment
+    rows = []
+    ratios = ([3.5, 4.267, 5.0] if QUICK else [3.0, 3.5, 4.0, 4.267, 4.5, 5.0])
+    for ratio in ratios:
+        for n in ([10, 12] if QUICK else [10, 12, 14]):
+            for seed in SEEDS[:2]:
+                inst = solve(phase_transition(n, ratio, seed))
+                beliefs, bp = loopy_bp(inst, max_iters=500)
+                dec = bp_decimation(inst, max_rounds=inst.n)
+                ws_s, ws_flips = walksat(inst, seed=seed, max_flips=400, max_tries=3)
+                rows.append({
+                    "family": "phase_transition", "ratio": ratio, "n": inst.n,
+                    "m": len(inst.clauses), "status": inst.status, "seed": seed,
+                    "bp_converged": bp.converged, "bp_iterations": bp.iterations,
+                    "bp_max_marginal_error": bp.max_marginal_error,
+                    "decimation_success": dec.decimation_success,
+                    "decimation_energy": dec.decimation_energy,
+                    "walksat_success": ws_s, "walksat_flips": ws_flips,
+                })
+    for mu in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]:
+        for seed in SEEDS[:2]:
+            inst = solve(mixed_environment(10, 42, mu, seed))
+            _, bp = loopy_bp(inst, max_iters=500)
+            dec = bp_decimation(inst, max_rounds=inst.n)
+            ws_s, _ = walksat(inst, seed=seed, max_flips=400, max_tries=3)
+            rows.append({
+                "family": "mixed_environment", "ratio": mu, "n": inst.n,
+                "m": len(inst.clauses), "status": inst.status, "seed": seed,
+                "bp_converged": bp.converged, "bp_iterations": bp.iterations,
+                "bp_max_marginal_error": bp.max_marginal_error,
+                "decimation_success": dec.decimation_success,
+                "decimation_energy": dec.decimation_energy,
+                "walksat_success": ws_s, "walksat_flips": None,
+            })
+    write_csv("e17_phases.csv", rows)
+    log(f"E17 phases: {len(rows)} rows")
+
+
+# --------------------------------- E18: complex functions / functional composition
+def exp_e18_complex_func():
+    from .complex_func import (root_multiplicity_identity_check,
+                               numerical_root_multiplicity, walsh_parseval_check,
+                               functional_composition_zero_set)
+    rows = []
+    for fam in ["random", "planted", "low_treewidth", "regular", "equiv_chain",
+                "equiv_chain_unsat", "xor_chain", "pigeonhole"]:
+        for n in ([6, 8] if QUICK else [6, 8, 10, 12]):
+            for seed in SEEDS[:2]:
+                inst = solve(FAMILIES[fam](n, seed))
+                if inst.n > 16:  # exact 2^n coefficient enumeration below caps out
+                    continue
+                r = root_multiplicity_identity_check(inst)
+                num = numerical_root_multiplicity(inst)
+                w = walsh_parseval_check(inst)
+                z = functional_composition_zero_set(inst)
+                rows.append({
+                    "family": fam, "n": inst.n, "m": len(inst.clauses),
+                    "status": inst.status, "seed": seed,
+                    "e_min": r["e_min"], "Q0": r["Q0"],
+                    "root_identity_holds": r["identity_holds"],
+                    "sat_iff_emin_zero": r["sat_iff_emin_zero"],
+                    "eps_needed_for_multiplicity": num["eps_needed_to_read_multiplicity"],
+                    "parseval_indicator_error": w.get("parseval_indicator_error"),
+                    "parseval_energy_error": w.get("parseval_energy_error"),
+                    "indicator_sparsity": w.get("indicator_sparsity"),
+                    "energy_sparsity": w.get("energy_sparsity"),
+                    **z,
+                })
+    write_csv("e18_complex_func.csv", rows)
+    ok = all(r["root_identity_holds"] for r in rows if r["family"] != "verification")
+    log(f"E18 complex func: {len(rows)} rows; root-multiplicity identity holds = {ok}")
+
+
 EXPERIMENTS = [
     ("E01", exp_e01_ground_truth), ("E02", exp_e02_spectra), ("E03", exp_e03_gauge_pairs),
     ("E04", exp_e04_landscape), ("E05", exp_e05_optimizers), ("E06", exp_e06_transforms),
     ("E07", exp_e07_genfunc), ("E08", exp_e08_fourier), ("E09", exp_e09_quantum),
     ("E10", exp_e10_effective_dimension), ("E11", exp_e11_adversarial),
     ("E12", exp_e12_verification), ("E13", exp_e13_figures),
+    ("E14", exp_e14_alt_laws), ("E15", exp_e15_embeddings), ("E16", exp_e16_pipeline),
+    ("E17", exp_e17_phases), ("E18", exp_e18_complex_func),
 ]
 
 

@@ -1,5 +1,8 @@
 # Experiment Catalogue
 
+> Phase II note: the full experiment catalogue including E14–E18 now lives in
+> `EXPERIMENT_CATALOG.md`; this file documents the original E01–E13 catalogue.
+
 Reproducibility: `cd /workspace/sat-transform-research` (or your clone), then
 
 ```bash
