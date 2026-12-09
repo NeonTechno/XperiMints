@@ -1,0 +1,84 @@
+# Next Research Directions
+
+Ordered by expected value per unit of effort, given everything in
+`CROSS_ENVIRONMENTAL_COMPUTATION.md`, `RESULTS_SUMMARY.md`, and `UNRESOLVED.md`.
+
+## 1. The signed-gauge separator (highest priority — conjecture C1)
+
+**The one live signal.** The E03 gauge pairs have bit-identical unsigned primal/incidence
+spectra, but the **signed incidence matrix** differs (singular-value L₂ distance 0.86–1.21,
+decreasing in n but nonzero). No one has shown this signal is useless.
+
+- Scale the pair construction to n = 20–40 (the Python generator already supports it; the limit
+  is only solver time for ground truth).
+- Test a battery of poly-time functionals of the signed matrix: singular values (full spectrum,
+  not top-5), signature, determinant of related 0/1 lifts, Seidel adjacency spectrum of the
+  signed graph switching class, cut-norm bounds.
+- **Falsification target:** prove the L₂ distance of the signed spectrum → 0 as n → ∞ (would
+  kill C1), or find an invariant with a provable gap (would be a genuine SAT/UNSAT signal on a
+  natural family — not a poly algorithm, but a structural invariant worth building on).
+
+## 2. Formalize what is still only numerical [extends Part IX]
+
+- **T3**: the Möbius/inclusion–exclusion identity N_j = Σ_S (−1)^{|S|−j} C(|S|,j) 2^{n−|V(S)|}
+  (currently [Exp]-verified only). This is a bounded-quantifier statement over Fin n — very
+  formalizable in the style of `GenFunc.lean`.
+- **T4**: soundness of the treewidth DP (interval-union argument). Hardest open formalization;
+  attempt after T3.
+- **C3 partial**: the coherent-state packing bound (E09) as a Lean theorem: a set of 2ⁿ coherent
+  states with pairwise overlap ≤ δ needs mean photon number ≥ log(2ⁿ/δ²)-type statement.
+  Finite-dimensional reductions may make this tractable.
+- **Kleene generality**: extend `kleene_sat_iff` to a third value that is *absorbing for ∨*
+  (Weak Kleene), showing the equivalence breaks — i.e. characterize exactly which three-valued
+  schemes preserve satisfiability. This turns the session's equivalence theorem into a
+  classification theorem.
+
+## 3. Phase-transition classifier theory [extends E15]
+
+The 85.7% held-out classifier is a heuristic. The honest next questions:
+
+- Fix the evaluation protocol: many more seeds, exact confidence intervals, and an
+  instance-matched null (predict the base rate) so the number means something.
+- **Adversarial generalization**: for *any* proposed poly-time feature map, construct a gauge-type
+  pair that the feature map cannot separate. E03's pairs already defeat all *unsigned spectral*
+  features; the open question is whether signed features escape (this is C1 again — the two
+  directions meet).
+
+## 4. Decimation with certificates [extends E17]
+
+BP decimation never certifies UNSAT. A concrete, well-posed upgrade: run decimation, and when it
+finishes, *verify* the resulting full assignment and, if UNSAT was expected, attempt a resolution
+or CDCL certificate on the residual formula. This yields a measured "decimation + certification"
+success profile — still not a poly algorithm, but the correct experimental frame for testing
+whether BP guidance ever *reduces* CDCL conflict counts on structured families.
+
+## 5. Mixer-generality study [extends E09/E14]
+
+With the standard mixer now verified, the natural next experiment is a controlled comparison of
+mixers (standard X-mixer vs XY ring mixer vs Grover mixer) at matched depth on the same
+instances, with unitarity checks for each — the previous session's broken mixer made this
+comparison meaningless. Hypothesis to falsify: no depth-p ≤ 3 mixer choice beats matched SA.
+
+## 6. Scale and precision of the P_F barrier [extends E18]
+
+Measure `eps_needed_for_multiplicity` as a function of n on families with known E_min (XOR chains
+give E_min = 1 by construction). This produces an explicit ε(n) curve — a quantitative
+falsification benchmark for any future claim that "floating-point evaluation of P_F detects
+satisfiability."
+
+## 7. Engineering debt (small, worth clearing)
+
+- Re-run the full experiment suite on unthrottled hardware; all runtime columns in the CSVs are
+  hardware-contaminated.
+- Figures for E14–E18 (currently only E13's four figures exist).
+- Pin the Python environment (`requirements.txt` with the exact versions in
+  `EXPERIMENT_CATALOG.md`) and add a GitHub Actions workflow that runs `--quick` plus
+  `lake build` — the Lean build is now known-clean and cheap to keep green.
+
+## Explicitly *not* recommended
+
+- Further threshold/valuation semantics (Łukasiewicz-style) — provably blind [Lean, P2/N1].
+- Isometric or near-isometric embedding searches — provably landscape-preserving [N3].
+- Direct assault on "quantum media solve SAT faster" — the resource accounting (N7, C3) is
+  consistent and repeatedly confirmed; effort belongs in the *bound* proofs (§2, C3), not in
+  more simulation.

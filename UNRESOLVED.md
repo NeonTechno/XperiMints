@@ -33,13 +33,28 @@ cite as proven.**
 Verified exactly against brute force (E07, n = 6, 8, 10, all families). Soundness proof not
 formalized. **Do not cite as proven.**
 
-### T5 (Lean-verified modulo build)
+### T6 (proven and Lean-verified, new this session)
+> Kleene strong 3-valued satisfiability coincides exactly with Boolean satisfiability: a clause
+> reaches the Kleene value `tt` iff some literal is Boolean-determined true.
+
+`lean/SatFormal/AltLogic.lean`: `kleeneClauseValue_tt`, `kleene_sat_iff`. Build verified in this
+sandbox (`lake build` 0 errors).
+
+### T7 (proven and Lean-verified, new this session)
+> Łukasiewicz fuzzy threshold semantics cannot distinguish satisfiable from unsatisfiable 3-CNF:
+> at the constant ½ valuation every nonempty clause has value exactly ½, so every threshold
+> t ≤ ½ is met unconditionally — including on the proved-UNSAT witness x₀ ∧ ¬x₀.
+
+`lean/SatFormal/AltLogic.lean`: `lukasiewicz_threshold_trivial`, `lukasiewicz_accepts_unsatisfiable`,
+with `lukasiewicz_clause_half` / `lClauseValue_half_le`. Build verified in this sandbox.
+
+### T5 (Lean-verified modulo build — now fully verified)
 > Energy zero iff SAT; min energy zero iff satisfiable; [z⁰]P_F = #SAT; satisfiable iff [z⁰]P_F > 0;
 > orthogonality and inversion of the Walsh–Hadamard basis; minimizer preservation under shift /
 > positive scaling / strict monotone / power / exp, and reversal under negative scaling.
 
-Sources: `lean/SatFormal/{Basic,GenFunc,Fourier,Transforms}.lean`. **Build not executed in this
-sandbox** (no toolchain); run `cd lean && lake exe cache get && lake build`.
+Sources: `lean/SatFormal/{Basic,GenFunc,Fourier,Transforms}.lean`. **Build executed and clean in
+this sandbox** (0 errors, 66 theorems); re-run with `cd lean && lake exe cache get && lake build`.
 
 ## 2. Conjectures
 
@@ -65,6 +80,15 @@ size-width tradeoffs).
 
 Supported analytically for coherent-state packing (E09); no general theorem.
 
+### C4 (invariant-classifier ceiling, new this session)
+> The held-out accuracy of any polynomial-time-computable formula-invariant classifier on
+> phase-transition instances is bounded away from 100% by a constant gap.
+
+Motivated by E15: the 21-feature logistic classifier reaches 85.7% held-out on random
+phase-transition instances but degrades toward the base rate on constructed families
+(`equiv_chain_unsat`, `pigeonhole`, `xor_chain`). E03's gauge pairs already defeat all unsigned
+spectral features; C4 is the quantitative generalization. Untested in general.
+
 ## 3. Failed hypotheses (preserved record)
 
 | # | Hypothesis | How it failed | Where |
@@ -76,6 +100,9 @@ Supported analytically for coherent-state packing (E09); no general theorem.
 | F5 | QAOA depth 1–2 beats matched classical SA | no winning regime found on any family | E09 |
 | F6 | DP frontier guard design (conditional clause opening) | soundness bug: clauses never opened for m > n; fixed by unconditional opening | `sat_research/genfunc.py` history |
 | F7 | Dijkstra saddle analysis scales | only feasible n ≤ 12 | E04 limitation |
+| F8 | A third truth value (Kleene) can simplify SAT search | refuted — provably equivalent to Boolean SAT | `kleene_sat_iff` [Lean], E14 |
+| F9 | Fuzzy/continuous truth values expose SAT structure via thresholds | refuted — threshold test provably satisfiability-blind; accepts proved-UNSAT formulas | `lukasiewicz_accepts_unsatisfiable` [Lean], E14 |
+| F10 | Geometric navigation (gradient flow on the multilinear extension) reaches solutions | refuted on hard instances — local-minima obstruction | E15/E16 [Exp], consistent with E04 |
 
 ## 4. Strongest promising findings
 
@@ -85,8 +112,12 @@ Supported analytically for coherent-state packing (E09); no general theorem.
    #P-hard to evaluate.
 4. The minimizer-preservation suite + 27A fair-comparison corollary (Lean): output shifts and
    monotone maps change nothing.
-5. Verified experimental infrastructure: independent double-solver agreement (E12) and exact
-   DP/brute-force agreement (E07).
+5. **Kleene ≡ Boolean** and **Łukasiewicz-blindness** as machine-checked theorems — a rigorous
+   environment-equivalence and a rigorous environment-limitation (`lean/SatFormal/AltLogic.lean`,
+   new this session).
+6. Verified experimental infrastructure: independent double-solver agreement (E12), exact
+   DP/brute-force agreement (E07), the corrected unitarity-verified QAOA standard mixer (E14),
+   and the cross-environmental pipeline with verification-based accounting (E16).
 
 ## 5. Next research milestones
 

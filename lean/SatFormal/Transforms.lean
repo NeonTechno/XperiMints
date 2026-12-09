@@ -36,8 +36,8 @@ theorem isMin_of_pointwise_iff {ι : Type*} [LinearOrder ι] {f g : α → ι} {
 theorem isMax_of_pointwise_iff {ι : Type*} [LinearOrder ι] {f g : α → ι} {a : α}
     (h : ∀ x y : α, f x ≤ f y ↔ g x ≤ g y) : IsMax f a ↔ IsMax g a := by
   constructor <;> intro hm b
-  · exact (h a b).mp (hm b)
-  · exact (h a b).mpr (hm b)
+  · exact (h b a).mp (hm b)
+  · exact (h b a).mpr (hm b)
 
 /-! ## Shifting (Experiment 27A) -/
 
@@ -46,13 +46,15 @@ theorem isMin_shift (f : α → ℤ) (a : α) (c : ℤ) :
     IsMin f a ↔ IsMin (fun x => f x + c) a := by
   apply isMin_of_pointwise_iff
   intro x y
-  exact add_le_add_iff_right c
+  show f x ≤ f y ↔ f x + c ≤ f y + c
+  exact (add_le_add_iff_right c).symm
 
 /-- The set of minimizers is invariant under output shifts. -/
 theorem argmin_set_shift (f : α → ℤ) (c : ℤ) :
     {a | IsMin (fun x => f x + c) a} = {a | IsMin f a} := by
   ext a
-  exact isMin_shift f a c
+  simp only [Set.mem_setOf_eq]
+  exact (isMin_shift f a c).symm
 
 /-! ## Scaling -/
 
@@ -63,17 +65,21 @@ theorem isMin_scale_pos (f : α → ℤ) (a : α) {k : ℤ} (hk : 0 < k) :
   intro x y
   constructor
   · intro h
+    exact mul_le_mul_of_nonneg_left h hk.le
+  · intro h
     by_contra hle
     push_neg at hle
     exact absurd (mul_lt_mul_of_pos_left hle hk) (not_lt.mpr h)
-  · intro h
-    exact mul_le_mul_of_nonneg_left h hk.le
 
 /-- Reflection (`f ↦ -f`) swaps minimizers and maximizers. -/
 theorem isMin_neg_isMax (f : α → ℤ) (a : α) : IsMin f a ↔ IsMax (fun x => -f x) a := by
-  constructor <;> intro hm b
-  · exact neg_le_neg (hm b)
-  · exact neg_le_neg (hm b)
+  constructor
+  · intro hm b
+    show -f b ≤ -f a
+    exact neg_le_neg (hm b)
+  · intro hm b
+    have h := neg_le_neg (hm b)
+    simpa using h
 
 /-- Negative scaling swaps minimizers and maximizers. -/
 theorem isMin_scale_neg (f : α → ℤ) (a : α) {k : ℤ} (hk : k < 0) :
@@ -108,7 +114,7 @@ theorem isMin_pow (E : α → ℕ) (a : α) {k : ℕ} (hk : k ≠ 0) :
     IsMin E a ↔ IsMin (fun x => E x ^ k) a := by
   apply isMin_of_pointwise_iff
   intro x y
-  exact Nat.pow_le_pow_iff_left hk
+  exact (Nat.pow_le_pow_iff_left hk).symm
 
 /-- The real exponential is a strictly monotone output map. -/
 theorem isMin_exp (f : α → ℝ) (a : α) :
