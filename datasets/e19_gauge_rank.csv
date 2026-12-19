@@ -1,0 +1,11 @@
+deficiency_pattern_matches,n,n_cols,null_vector_verified,pair_type,rank_gf2_separates,rank_real_separates,sat_deficient,sat_rank_gf2,sat_rank_real,sat_status,seed,unsat_deficient,unsat_rank_gf2,unsat_rank_real,unsat_status
+True,6,7,True,tseitin_gauge,False,True,True,5,6,SAT,101,False,5,7,UNSAT
+True,9,10,True,tseitin_gauge,False,True,True,9,9,SAT,101,False,9,10,UNSAT
+True,12,13,True,tseitin_gauge,False,True,True,12,12,SAT,101,False,12,13,UNSAT
+True,6,7,True,equiv_chain,False,True,True,5,6,SAT,11,False,5,7,UNSAT
+True,9,10,True,equiv_chain,True,True,True,8,9,SAT,11,False,9,10,UNSAT
+,8,8,False,random_control,,,False,8,8,SAT,11,,,,
+,8,8,False,random_control,,,False,8,8,UNSAT,11,,,,
+,8,8,False,random_control,,,False,8,8,UNSAT,11,,,,
+,8,16,False,xor_chain_sat_control,,,False,8,16,SAT,9,,,,
+,8,16,False,xor_chain_unsat_control,,,False,8,16,UNSAT,9,,,,

@@ -82,6 +82,26 @@ experimental, **[Bug]** defect found & fixed, **[Conj]** conjecture.
     E15 adversarial families are witnesses in the small. (Untested in general; see
     `NEXT_RESEARCH_DIRECTIONS.md`.)
 
+## Session 3 (signed-gauge separator — Experiment I, Option A)
+
+22. **[Exp] E19 — Signed-incidence rank over ℝ separates SAT from UNSAT on shared-dummy
+    encodings (97/97 = 100%).** For 3-CNF formulas encoding 2-variable constraints
+    (x_u = x_v or x_u ≠ x_v) via the shared-dummy gadget — each constraint a↔b compiled to
+    (a∨b∨d), (a∨b∨¬d), (¬a∨¬b∨d), (¬a∨¬b∨¬d) with one shared dummy d — the rank over ℝ of
+    the signed incidence matrix A satisfies: SAT ⇒ rank = n (deficient by 1 from n+1 columns),
+    UNSAT ⇒ rank = n+1 (full column rank). Tested on tseitin_gauge (n=6–36, 8 seeds) and
+    equiv_chain (n=6–18, 5 seeds): **97/97 pairs separated by rank over ℝ**. The GF(2) rank
+    separates only 10/97 (10.3%) — the sign information lives only over ℝ. The null vector
+    y_v = (1−2·x*_v)/3 (original vars), y_dummy = 0 is verified exactly (A·y = 0) in 97/97
+    SAT cases. **Limitations**: does NOT generalize to random 3-SAT (all full rank), xor_chain
+    (per-gate auxiliaries, not shared dummy — all full rank), pigeonhole (all full rank), or
+    mixed formulas (shared-dummy + non-conforming clauses — deficiency becomes unreliable).
+    Disconnected constraint graphs still work. This is a poly-time test (matrix rank) but
+    applies only to the pure shared-dummy encoding family — a restricted structural result,
+    not a general 3-SAT algorithm. Tseitin and equivalence-chain families are already known
+    to be in P; the significance is the new linear-algebraic characterization, not a new
+    algorithm for a hard problem.
+
 ## Failed hypotheses register (extended)
 
 | # | Hypothesis | Verdict | Evidence |

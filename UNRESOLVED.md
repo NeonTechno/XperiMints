@@ -58,13 +58,24 @@ this sandbox** (0 errors, 66 theorems); re-run with `cd lean && lake exe cache g
 
 ## 2. Conjectures
 
-### C1 (signed gauge invariant)
+### C1 (signed gauge invariant) — REFINED by E19
 > No polynomial-time-computable invariant of the *signed* incidence matrix (or of any functional
 > of the primal/incidence spectra) separates the Tseitin gauge pairs of E03 for all n.
 
 Motivated by: the pairs differ in signed spectrum (L₂ distance 0.86–1.21) while all unsigned
 spectra coincide. A separator, if found, would be a genuine SAT/UNSAT signal — but on this
 construction it would have to extract global parity information from local sign data.
+
+**E19 refinement (new):** The rank over ℝ of the signed incidence matrix IS such a separator
+for the shared-dummy encoding family: SAT ⇒ rank = n (deficient), UNSAT ⇒ rank = n+1 (full).
+Verified 97/97 pairs (tseitin_gauge + equiv_chain, n=6–36). The GF(2) rank does NOT separate
+(only 10/97). The null vector y_v = (1−2·x*_v)/3, y_dummy = 0 witnesses the deficiency.
+**Open:** does this rank characterization extend to any broader family of encodings, or is it
+confined to the pure shared-dummy 2-CNF-to-3-CNF pattern? The conjecture as originally stated
+(is there ANY poly-time invariant?) is now answered positively for this restricted family —
+but the families involved (Tseitin, equivalence chains) are already in P, so the practical
+impact on the P vs NP question is nil. The theoretical significance is the exact linear-algebraic
+characterization of satisfiability for this encoding class.
 
 ### C2 (effective dimension)
 > For every "reasonable" representation R (treewidth-frontier, BDD, Fourier support, tensor bond

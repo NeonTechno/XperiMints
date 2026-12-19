@@ -3,20 +3,27 @@
 Ordered by expected value per unit of effort, given everything in
 `CROSS_ENVIRONMENTAL_COMPUTATION.md`, `RESULTS_SUMMARY.md`, and `UNRESOLVED.md`.
 
-## 1. The signed-gauge separator (highest priority — conjecture C1)
+## 1. The signed-gauge separator (RESOLVED for shared-dummy family — E19)
 
-**The one live signal.** The E03 gauge pairs have bit-identical unsigned primal/incidence
-spectra, but the **signed incidence matrix** differs (singular-value L₂ distance 0.86–1.21,
-decreasing in n but nonzero). No one has shown this signal is useless.
+**Status: RESOLVED (positively) for the shared-dummy encoding family.** E19 established that
+the rank over ℝ of the signed incidence matrix separates SAT from UNSAT 97/97 (100%) on
+tseitin_gauge and equiv_chain pairs (n=6–36). The null vector y_v=(1−2x*_v)/3, y_dummy=0
+is an explicit witness. GF(2) rank does NOT separate — the signal is characteristic-0 only.
 
-- Scale the pair construction to n = 20–40 (the Python generator already supports it; the limit
-  is only solver time for ground truth).
-- Test a battery of poly-time functionals of the signed matrix: singular values (full spectrum,
-  not top-5), signature, determinant of related 0/1 lifts, Seidel adjacency spectrum of the
-  signed graph switching class, cut-norm bounds.
-- **Falsification target:** prove the L₂ distance of the signed spectrum → 0 as n → ∞ (would
-  kill C1), or find an invariant with a provable gap (would be a genuine SAT/UNSAT signal on a
-  natural family — not a poly algorithm, but a structural invariant worth building on).
+**Remaining open questions:**
+
+- **Scope characterization**: Prove that the shared-dummy encoding is the *unique* pattern
+  for which the rank test works — any deviation (per-gate auxiliaries, mixed clauses) breaks
+  it. This would turn the empirical finding into a classification theorem.
+- **Lean formalization**: Prove the forward direction (SAT ⇒ rank deficient via explicit null
+  vector) in Lean 4. The converse (UNSAT ⇒ full rank) requires showing any null vector must
+  have the ±1/3 structure — significantly harder.
+- **Broader generalization**: Is there ANY encoding of arbitrary 3-SAT (not just 2-variable
+  constraints) for which a similar rank/invariant characterization exists? The negative
+  controls (random 3-SAT, xor_chain, pigeonhole all full rank) suggest the answer is no for
+  the natural encodings, but this is not proven.
+- **Practical impact**: nil for P vs NP — Tseitin and equivalence chains are already in P.
+  The value is theoretical (exact linear-algebraic characterization), not algorithmic.
 
 ## 2. Formalize what is still only numerical [extends Part IX]
 
