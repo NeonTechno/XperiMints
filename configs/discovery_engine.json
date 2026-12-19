@@ -1,0 +1,12 @@
+{
+  "seed": 11,
+  "rounds": 1,
+  "candidates_per_round": 2,
+  "families": ["random", "equiv_chain", "equiv_chain_unsat"],
+  "n_values": [6, 8],
+  "instances_per_family": 2,
+  "test_fraction": 0.5,
+  "max_enumeration_n": 12,
+  "output_dir": "results/discovery",
+  "run_id": "discovery-seed11"
+}

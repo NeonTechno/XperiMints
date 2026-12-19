@@ -25,11 +25,21 @@ passes a 16/16 unitarity check against the single-qubit rotation reference.
 ```
 sat_research/     Python package (instances, geometry, qubo, genfunc, fourier,
                   quantum, effective_dimension, transforms, runner, experiments,
-                  alt_laws, embeddings, pipeline, phases, complex_func)
+                  alt_laws, embeddings, pipeline, phases, complex_func, discovery)
 lean/             Lean 4 + Mathlib formalization (SatFormal library:
                   8 modules, 66 theorems, verified 0-error build)
 datasets/         Machine-readable CSV results (e01–e18)
 results/          Figures (results/figures/) and run logs
+configs/          Reproducible experiment configuration files
+tests/            Unit and integration tests
+```
+
+The discovery-engine scaffold is documented in `DISCOVERY_ENGINE.md`. Run its tests and a
+small end-to-end discovery round with:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m sat_research.discovery --config configs/discovery_engine.json
 ```
 
 ## Install & run (Python)
