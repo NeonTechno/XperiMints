@@ -581,6 +581,123 @@ def exp_e18_complex_func():
     log(f"E18 complex func: {len(rows)} rows; root-multiplicity identity holds = {ok}")
 
 
+# --------------------------- E19: signed-incidence rank separator (shared-dummy encodings)
+def exp_e19_gauge_rank():
+    from .gauge_rank import (rank_report, null_vector_from_assignment,
+                             full_functional_battery, compare_pair, gf2_rank)
+    from .geometry import signed_incidence_matrix
+    import numpy as np
+
+    rows = []
+    separations = {"rank_real": 0, "rank_gf2": 0, "total_pairs": 0}
+    null_vector_verified = 0
+    null_vector_failed = 0
+
+    # --- Part 1: gauge pairs (tseitin_pair) at scale ---
+    sizes = [6, 9, 12, 15, 18, 20, 24, 30] if not QUICK else [6, 9, 12]
+    for n in sizes:
+        for seed in ([101, 202, 303] if not QUICK else [101]):
+            a, b = tseitin_pair(n, seed)
+            solve(a); solve(b)
+            ra = rank_report(a)
+            rb = rank_report(b)
+            cmp = compare_pair(ra, rb)
+            separations["total_pairs"] += 1
+            if cmp["rank_real_separates"]:
+                separations["rank_real"] += 1
+            if cmp["rank_gf2_separates"]:
+                separations["rank_gf2"] += 1
+
+            # Verify null vector construction for SAT instance
+            y = null_vector_from_assignment(a)
+            if y is not None:
+                null_vector_verified += 1
+            else:
+                null_vector_failed += 1
+
+            rows.append({
+                "pair_type": "tseitin_gauge", "n": n, "seed": seed,
+                "sat_status": a.status, "unsat_status": b.status,
+                "sat_rank_real": ra.rank_real, "unsat_rank_real": rb.rank_real,
+                "sat_rank_gf2": ra.rank_gf2, "unsat_rank_gf2": rb.rank_gf2,
+                "n_cols": ra.n_cols,
+                "sat_deficient": ra.rank_deficient, "unsat_deficient": rb.rank_deficient,
+                "rank_real_separates": cmp["rank_real_separates"],
+                "rank_gf2_separates": cmp["rank_gf2_separates"],
+                "deficiency_pattern_matches": cmp["deficiency_pattern_matches"],
+                "null_vector_verified": y is not None,
+            })
+
+    # --- Part 2: equivalence chains (same shared-dummy encoding) ---
+    for n in ([6, 9, 12] if not QUICK else [6, 9]):
+        for seed in ([11, 23, 37] if not QUICK else [11]):
+            a = solve(equivalence_chain(n, seed, force_inequality=False))
+            b = solve(equivalence_chain(n, seed, force_inequality=True))
+            ra, rb = rank_report(a), rank_report(b)
+            cmp = compare_pair(ra, rb)
+            separations["total_pairs"] += 1
+            if cmp["rank_real_separates"]:
+                separations["rank_real"] += 1
+            if cmp["rank_gf2_separates"]:
+                separations["rank_gf2"] += 1
+            rows.append({
+                "pair_type": "equiv_chain", "n": n, "seed": seed,
+                "sat_status": a.status, "unsat_status": b.status,
+                "sat_rank_real": ra.rank_real, "unsat_rank_real": rb.rank_real,
+                "sat_rank_gf2": ra.rank_gf2, "unsat_rank_gf2": rb.rank_gf2,
+                "n_cols": ra.n_cols,
+                "sat_deficient": ra.rank_deficient, "unsat_deficient": rb.rank_deficient,
+                "rank_real_separates": cmp["rank_real_separates"],
+                "rank_gf2_separates": cmp["rank_gf2_separates"],
+                "deficiency_pattern_matches": cmp["deficiency_pattern_matches"],
+                "null_vector_verified": null_vector_from_assignment(a) is not None,
+            })
+
+    # --- Part 3: negative controls (families where separation should FAIL) ---
+    # Random 3-SAT: all full rank regardless of status
+    for n in ([8, 12] if not QUICK else [8]):
+        for seed in ([11, 23] if not QUICK else [11]):
+            for ratio in [3.0, 4.26, 5.5]:
+                inst = solve(random_ksat(n, int(ratio * n), seed))
+                r = rank_report(inst)
+                rows.append({
+                    "pair_type": "random_control", "n": n, "seed": seed,
+                    "sat_status": inst.status, "unsat_status": "",
+                    "sat_rank_real": r.rank_real, "unsat_rank_real": "",
+                    "sat_rank_gf2": r.rank_gf2, "unsat_rank_gf2": "",
+                    "n_cols": r.n_cols,
+                    "sat_deficient": r.rank_deficient, "unsat_deficient": "",
+                    "rank_real_separates": "", "rank_gf2_separates": "",
+                    "deficiency_pattern_matches": "",
+                    "null_vector_verified": null_vector_from_assignment(inst) is not None,
+                })
+
+    # XOR chains (per-gate aux, NOT shared dummy): both full rank
+    for n in ([8, 12] if not QUICK else [8]):
+        for parity, label in [(0, "sat"), (2, "unsat")]:
+            inst = solve(xor_chain_3sat(n, 9, parity=parity))
+            r = rank_report(inst)
+            rows.append({
+                "pair_type": f"xor_chain_{label}_control", "n": n, "seed": 9,
+                "sat_status": inst.status, "unsat_status": "",
+                "sat_rank_real": r.rank_real, "unsat_rank_real": "",
+                "sat_rank_gf2": r.rank_gf2, "unsat_rank_gf2": "",
+                "n_cols": r.n_cols,
+                "sat_deficient": r.rank_deficient, "unsat_deficient": "",
+                "rank_real_separates": "", "rank_gf2_separates": "",
+                "deficiency_pattern_matches": "",
+                "null_vector_verified": null_vector_from_assignment(inst) is not None,
+            })
+
+    write_csv("e19_gauge_rank.csv", rows)
+
+    total = separations["total_pairs"]
+    log(f"E19 gauge rank: {len(rows)} rows; "
+        f"rank_real separates {separations['rank_real']}/{total} pairs; "
+        f"rank_gf2 separates {separations['rank_gf2']}/{total} pairs; "
+        f"null vectors verified {null_vector_verified}, failed {null_vector_failed}")
+
+
 EXPERIMENTS = [
     ("E01", exp_e01_ground_truth), ("E02", exp_e02_spectra), ("E03", exp_e03_gauge_pairs),
     ("E04", exp_e04_landscape), ("E05", exp_e05_optimizers), ("E06", exp_e06_transforms),
@@ -589,6 +706,7 @@ EXPERIMENTS = [
     ("E12", exp_e12_verification), ("E13", exp_e13_figures),
     ("E14", exp_e14_alt_laws), ("E15", exp_e15_embeddings), ("E16", exp_e16_pipeline),
     ("E17", exp_e17_phases), ("E18", exp_e18_complex_func),
+    ("E19", exp_e19_gauge_rank),
 ]
 
 

@@ -37,6 +37,7 @@ completes with **0 errors in this sandbox**; 66 theorems; `sorry`/`admit`/`axiom
 | **E16** | **V** | **Cross-environmental pipeline** | `pipeline.py` | `e16_pipeline.csv` | same instance through 10 environments with transform/solve/verification accounting; no environment beats the Boolean baseline without paying exponentially elsewhere | complete |
 | **E17** | **VI** | **Phase transitions & mixed environments** | `phases.py` | `e17_phases.csv` | BP/decimation/WalkSAT tracked across α ∈ [3.0, 5.0] and mixing parameter μ; no regime flip found; no UNSAT certification | complete |
 | **E18** | **VII** | **Complex functions & precision barriers** | `complex_func.py` | `e18_complex_func.csv` | root-multiplicity identity holds on every instance; Parseval exact (error 0.0 after normalization fix); multiplicity extraction needs exponentially small ε; exp/sigmoid do NOT preserve the zero set | complete |
+| **E19** | **III** | **Signed-incidence rank separator** | `gauge_rank.py` | `e19_gauge_rank.csv` | **rank over ℝ of the signed incidence matrix separates SAT from UNSAT 97/97 (100%) on shared-dummy 2-CNF-to-3-CNF encodings** (tseitin_gauge + equiv_chain, n=6–36); GF(2) rank separates only 10/97; null vector y_v=(1−2x*_v)/3, y_dummy=0 verified 97/97; does NOT generalize to random 3-SAT, xor_chain (per-gate aux), pigeonhole, or mixed formulas | complete |
 
 ## Implementation → deliverable map
 

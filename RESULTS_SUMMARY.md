@@ -16,6 +16,7 @@ reproducible experiment, no proof; **conditional** = proved under an explicitly 
 | P7 | **Poly-time invariant classifier**: 21 formula features → 85.7% held-out SAT/UNSAT accuracy on phase-transition instances (train 100%). | experimental | `datasets/e15_embeddings.csv` |
 | P8 | **Root-multiplicity identity** P_F(z) = z^{E_min}Q(z), Q(0) = #argmin, holds on every tested instance; Parseval identity exact (error 0.0) after normalization fix. | experimental (identity elementary; Lean covers the constant-term side) | `datasets/e18_complex_func.csv` |
 | P9 | Prior-session results preserved and re-verified: [z⁰]P_F = #SAT; energy zero ⟺ SAT; minimizer preservation suite; spectrally matched SAT/UNSAT pairs; exact treewidth-DP coefficients. | verified [Lean] / experimental | `lean/SatFormal/*`; E01–E13 |
+| P10 | **Signed-incidence rank over ℝ separates SAT from UNSAT 97/97 (100%)** on shared-dummy 2-CNF-to-3-CNF encodings (tseitin_gauge + equiv_chain, n=6–36). Null vector y_v=(1−2x*_v)/3, y_dummy=0 verified exactly in all SAT cases. GF(2) rank does NOT separate (10/97). Does NOT generalize to random 3-SAT, xor_chain, pigeonhole, or mixed formulas. | experimental (97/97, robust) | `datasets/e19_gauge_rank.csv`; `E19_RANK_SEPARATOR.md` |
 
 ## Strongest negative results (limitations established)
 
