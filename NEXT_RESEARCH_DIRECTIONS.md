@@ -25,13 +25,13 @@ is an explicit witness. GF(2) rank does NOT separate — the signal is character
 - **Practical impact**: nil for P vs NP — Tseitin and equivalence chains are already in P.
   The value is theoretical (exact linear-algebraic characterization), not algorithmic.
 
-## 2. Formalize what is still only numerical [extends Part IX]
+## 2. Formalization status and remaining work [extends Part IX]
 
-- **T3**: the Möbius/inclusion–exclusion identity N_j = Σ_S (−1)^{|S|−j} C(|S|,j) 2^{n−|V(S)|}
-  (currently [Exp]-verified only). This is a bounded-quantifier statement over Fin n — very
-  formalizable in the style of `GenFunc.lean`.
-- **T4**: soundness of the treewidth DP (interval-union argument). Hardest open formalization;
-  attempt after T3.
+- **T3 — resolved in Lean**: the consistency-qualified Möbius/inclusion–exclusion identity is
+  proved in `lean/SatFormal/Mobius.lean`; see `LEAN_T3_T4.md` for the exact statement.
+- **T4 — partial**: `lean/SatFormal/Treewidth.lean` proves an unmerged elimination DP and the
+  `live`-frontier independence invariant. The remaining task is to formalize the concrete Python
+  merged map, its `satbits` invariant, key aggregation, and runtime bound.
 - **C3 partial**: the coherent-state packing bound (E09) as a Lean theorem: a set of 2ⁿ coherent
   states with pairwise overlap ≤ δ needs mean photon number ≥ log(2ⁿ/δ²)-type statement.
   Finite-dimensional reductions may make this tractable.

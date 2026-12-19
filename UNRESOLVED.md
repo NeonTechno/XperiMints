@@ -19,19 +19,23 @@ constant-term theorem).
 Cook–Levin hypothesis `h_cook_levin` (every InNP problem poly-time reduces to SAT, with size and
 composition cost bounds). Cook–Levin itself is **not** formalized here.
 
-### T3 (numerically verified, NOT Lean-formalized)
-> Möbius/inclusion–exclusion: `N_j = Σ_S (−1)^{|S|−j} C(|S|, j) · 2^{n − |V(S)|}` computes the
-> number of assignments violating exactly j clauses.
+### T3 (formalized and Lean-verified)
+> For clause-index subsets `S`, with contradictory selected literals contributing zero,
+> `N_j = Σ_S (−1)^(|S|+j) C(|S|, j) · subsetG(S)` computes the number of assignments violating
+> exactly `j` clauses.
 
-Verified exactly against brute force on all quick-run families; no Lean proof written. **Do not
-cite as proven.**
+Proved in `lean/SatFormal/Mobius.lean` (`energyExactCount_eq_sum_subsetG` and
+`coeff_genPoly_eq_energyExactCount`). Clause indices preserve duplicate multiplicity. See
+`LEAN_T3_T4.md` for the precise definition of `subsetG` and the proof boundary.
 
-### T4 (numerically verified, NOT Lean-formalized)
+### T4 (partially formalized; concrete Python map unresolved)
 > The treewidth DP (`sat_research/genfunc.py: treewidth_dp_coeffs`) computes all coefficients of
 > P_F(z) exactly, with cost ~2^{frontier width}.
 
-Verified exactly against brute force (E07, n = 6, 8, 10, all families). Soundness proof not
-formalized. **Do not cite as proven.**
+`lean/SatFormal/Treewidth.lean` proves an unmerged elimination DP equals `genPoly` and proves
+`eliminationDP_congr_live`, the frontier-independence invariant. The concrete merged Python map,
+its `satbits` invariant, and its runtime bound are still **not formally identified or proved**;
+their agreement remains numerical/experimental. See `LEAN_T3_T4.md`.
 
 ### T6 (proven and Lean-verified, new this session)
 > Kleene strong 3-valued satisfiability coincides exactly with Boolean satisfiability: a clause
@@ -114,6 +118,7 @@ spectral features; C4 is the quantitative generalization. Untested in general.
 | F8 | A third truth value (Kleene) can simplify SAT search | refuted — provably equivalent to Boolean SAT | `kleene_sat_iff` [Lean], E14 |
 | F9 | Fuzzy/continuous truth values expose SAT structure via thresholds | refuted — threshold test provably satisfiability-blind; accepts proved-UNSAT formulas | `lukasiewicz_accepts_unsatisfiable` [Lean], E14 |
 | F10 | Geometric navigation (gradient flow on the multilinear extension) reaches solutions | refuted on hard instances — local-minima obstruction | E15/E16 [Exp], consistent with E04 |
+| F11 | DP handles empty clauses by frontier construction | `ValueError: min() iterable argument is empty`; fixed by a constant violation offset and regression tests | `sat_research/genfunc.py`, `tests/test_genfunc.py` |
 
 ## 4. Strongest promising findings
 
@@ -132,9 +137,9 @@ spectral features; C4 is the quantitative generalization. Untested in general.
 
 ## 5. Next research milestones
 
-1. Lean build verification on a network-enabled machine; fix any elaboration issues (candidate
-   fragile spots listed in REPORT §10).
-2. Lean formalization of T3 (Möbius) and T4 (treewidth-DP soundness).
+1. Maintain Lean build verification; the current `lean/` build passes in this sandbox.
+2. Complete the formal equivalence between the concrete Python frontier map and the proved Lean
+   elimination core, including its `satbits` invariant and runtime bound.
 3. Gauge pairs at n = 20–30; search for a signed-incidence separator (C1).
 4. Exact treewidth (or tighter bounds) at n ≤ 20 to replace the min-fill UB.
 5. Certified-expander Tseitin families for C2.

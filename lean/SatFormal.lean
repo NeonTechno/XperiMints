@@ -3,6 +3,8 @@ import SatFormal.Transforms
 import SatFormal.GenFunc
 import SatFormal.Fourier
 import SatFormal.GenFunc2
+import SatFormal.Mobius
+import SatFormal.Treewidth
 import SatFormal.Gadgets
 import SatFormal.AltLogic
 import SatFormal.Reductions

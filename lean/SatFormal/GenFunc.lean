@@ -10,11 +10,10 @@ Proved here:
   * the constant coefficient of `P_F` equals the number of satisfying assignments;
   * `F` is satisfiable iff the constant coefficient is positive.
 
-Remark (not formalized here, verified numerically in Python): the coefficient of
-z^j also admits a Möbius-inclusion–exclusion expression over clause subsets,
-  N_j = Σ_{S ⊆ clauses} (−1)^{|S|−j} · C(|S|, j) · 2^{n − |V(S)|},
-and a treewidth-DP computes all coefficients in time exponential in the frontier
-width — matching the #P-hardness barrier.  See REPORT.md.
+The coefficient of z^j also has a consistency-qualified Möbius-inclusion–exclusion
+expression over clause-index subsets; see `SatFormal.Mobius` and `LEAN_T3_T4.md`.
+`SatFormal.Treewidth` proves an unmerged elimination model and its live-frontier
+independence invariant. The concrete merged Python DP remains numerically verified only.
 -/
 import Mathlib
 import SatFormal.Basic
