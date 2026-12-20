@@ -109,9 +109,12 @@ def treewidth_dp_coeffs(inst: Instance) -> GenFuncResult:
     order, _ = min_fill_order(primal_graph(inst))
     pos = {v: i for i, v in enumerate(order)}
     m = len(inst.clauses)
+    empty_violations = sum(1 for cl in inst.clauses if not cl)
     close_at = {i: [] for i in range(len(order) + 1)}
     open_at = {i: [] for i in range(len(order) + 1)}
     for ci, cl in enumerate(inst.clauses):
+        if not cl:
+            continue
         ps = [pos[abs(l)] for l in cl]
         open_at[min(ps)].append(ci)
         close_at[max(ps)].append(ci)
@@ -164,7 +167,7 @@ def treewidth_dp_coeffs(inst: Instance) -> GenFuncResult:
     final: dict[int, int] = {}
     for poly in state.values():
         for deg, cnt in poly.items():
-            final[deg] = final.get(deg, 0) + cnt
+            final[deg + empty_violations] = final.get(deg + empty_violations, 0) + cnt
     coeffs = [final.get(j, 0) for j in range(m + 1)]
     return GenFuncResult("treewidth_dp", inst.n, m, coeffs, coeffs[0],
                          time.perf_counter() - t0, peak_states=peak)

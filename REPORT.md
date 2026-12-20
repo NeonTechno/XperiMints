@@ -272,21 +272,20 @@ Five Lean files, `import Mathlib`, toolchain `leanprover/lean4:v4.11.0`, Mathlib
 - Every planned Mathlib lemma name was checked against actual Mathlib v4.11.0 source via the
   GitHub API before writing (e.g. `Polynomial.finset_sum_coeff`, `Finset.sum_ninvolution`,
   `Nat.pow_le_pow_iff_left`, `Function.update_same`, `Fintype.card_finset`).
-- **Verification status: UNVERIFIED IN THIS SANDBOX.** The Lean toolchain cannot be downloaded
-  (network restriction). The kernel has not run. Possible residual risks: `simp`-tail fragility in
-  `orthogonality`/`fourier_invert` cardinality steps, `by positivity` on `((2^n:ℕ):ℚ) ≠ 0`, and
-  the `▸`-direction in `chi_update_unchanged`. Build with `cd lean && lake exe cache get && lake build`.
+- **Verification status: VERIFIED IN THIS SANDBOX.** `cd lean && lake build` succeeds with the
+  current library, including `SatFormal.Mobius` and `SatFormal.Treewidth`.
 
-**Deliberately NOT formalized** (and said so): the Möbius/inclusion–exclusion identity for N_j and
-the treewidth-DP correctness — both are verified *numerically* against brute force (E07: exact
-coefficient agreement across families, n = 6, 8, 10) but their Lean proofs were not completed;
-they are recorded as unresolved theorem statements, not as fake proofs.
+**Current T3/T4 status:** the consistency-qualified Möbius/inclusion–exclusion identity is
+formally proved in `SatFormal.Mobius`. `SatFormal.Treewidth` proves an unmerged elimination DP
+and its live-frontier independence invariant. The concrete merged Python DP and its runtime
+bound remain numerical/experimental; see `LEAN_T3_T4.md` for the exact boundary.
 
 ## 11. Unresolved assumptions (explicit list)
 
 1. Cook–Levin (3-SAT NP-completeness) is taken as an explicit *hypothesis* in Lean, not proven there.
-2. Lean build unverified in-sandbox (above).
-3. Möbius formula and treewidth-DP soundness: numerically verified only.
+2. Lean build verified in-sandbox with `cd lean && lake build`.
+3. The concrete Python frontier-map equivalence and runtime bound remain numerical only; the
+   Lean unmerged elimination core and live-frontier invariant are proved.
 4. All experimental scaling observations are at n ≤ 22 (exact ground truth) / n ≤ 12 (quantum
    simulation); no asymptotic conclusions are drawn.
 5. `InNP` is an opaque marker class, not Mathlib's (not yet merged) complexity classes.
@@ -297,8 +296,8 @@ they are recorded as unresolved theorem statements, not as fake proofs.
    observation; kills the whole "simple spectral representation" approach.
 2. **Exact one-aux-variable QUBO lifting of 3-SAT** with a machine-checked identity — the correct
    reduction, and a demonstration that exactness ≠ tractability.
-3. **Generating-function barrier:** [z⁰]P_F = #SAT (Lean-proven) + treewidth-DP cost ~2^width —
-   compression of P_F is exactly as hard as #SAT.
+3. **Generating-function barrier:** [z⁰]P_F = #SAT (Lean-proven); frontier-DP cost measurements
+   are experimental, while the exact Lean elimination core is separately proved.
 4. **Minimizer-preservation theorem suite** for output transformations, Lean-proven, with the 27A
    fair-comparison corollary: shifts change nothing.
 5. **Treewidth/frontier/BDD/Fourier-width measurements** consistent with exponential effective
@@ -306,8 +305,8 @@ they are recorded as unresolved theorem statements, not as fake proofs.
 
 ## 13. Next milestones
 
-1. Verify the Lean build on a network-enabled machine; fix any elaboration issues.
-2. Formalize the Möbius identity and treewidth-DP soundness in Lean.
+1. Maintain the verified Lean build and rerun it after further formalization work.
+2. Complete the concrete Python frontier-map equivalence and prove its runtime bound.
 3. Scale gauge-pair construction and signed-incidence analysis to n = 20–30; test whether *any*
    poly-time signed functional separates them.
 4. Replace min-fill treewidth UB with exact treewidth (or tighter LB/UB pairs) at n ≤ 20.

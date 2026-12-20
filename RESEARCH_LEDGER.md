@@ -121,3 +121,18 @@ experimental, **[Bug]** defect found & fixed, **[Conj]** conjecture.
 - Root multiplicity of P_F at z=0 equals E_min; numerically readable only with exponentially
   small ε [Exp + Lean #P context].
 - Cross-environmental accounting: no environment wins without paying elsewhere [Exp].
+
+## Session 4 (Option C — Lean T3/T4)
+
+23. **[Lean] T3 is proved** in `lean/SatFormal/Mobius.lean`: exact energy coefficients equal the
+    consistency-qualified clause-index inclusion–exclusion sum, and `genPoly` coefficients equal
+    those counts. Duplicate clauses retain multiplicity; contradictory subsets contribute zero.
+24. **[Lean] T4 elimination core is proved** in `lean/SatFormal/Treewidth.lean`: the fuel-bounded
+    unmerged DP equals `genPoly`, and `eliminationDP_congr_live` proves independence outside the
+    live frontier. The concrete merged Python map and its runtime bound remain [Exp].
+25. **[Bug] Empty-clause DP failure fixed**: `treewidth_dp_coeffs` now applies a constant violation
+    offset instead of calling `min` on an empty position list. Regression tests are in
+    `tests/test_genfunc.py`.
+26. **[Exp] Verification**: `lake build` passes; all 12 Python unit tests pass; 84 randomized
+    exact brute-force/Möbius/DP cross-checks pass on `n = 0..6` edge instances. See
+    `LEAN_T3_T4.md`.
